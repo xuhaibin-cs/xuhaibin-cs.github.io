@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Haibin Xu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Haibin Xu, AI Engineer at Amazon Web Services (AWS). Research in AI, finance, life sciences and music.">
+<meta name="theme-color" content="#02020d">
+<meta property="og:title" content="Haibin Xu">
+<meta property="og:description" content="AI Engineer at AWS. Research in AI, finance, life sciences and music.">
+<meta property="og:type" content="profile">
+<meta property="og:url" content="https://xuhaibin-cs.github.io/">
+<meta property="og:image" content="https://xuhaibin-cs.github.io/images/haibin-xu.jpg">
+<link rel="canonical" href="https://xuhaibin-cs.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2302020d'/%3E%3Cpath d='M7 7v18M16 7v18M7 16h9M20 7l7 18M27 7l-7 18' stroke='%23ff8fb8' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#02020d;--ink:#f4f3fb}
+*{box-sizing:border-box;min-width:0;min-height:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+/* everything fits one screen */
+.page{height:100svh;min-height:540px;max-width:1500px;margin:auto;padding:0 clamp(16px,3.4vw,52px) clamp(16px,3vh,32px);display:grid;grid-template-rows:minmax(0,1fr) minmax(0,38%);gap:clamp(12px,2.4vh,24px)}
+img{display:block}p{margin:0}
+a{color:inherit;text-underline-offset:4px}a:focus-visible,button:focus-visible{outline:3px solid #ff8fb8;outline-offset:3px}
+header{--pw:min(52svh,42vw);position:relative;display:grid;align-items:center;isolation:isolate}
+/* the mask keeps particles off the face */
+#gl{position:absolute;inset:0;width:100%;height:100%;z-index:-1;mask-image:radial-gradient(ellipse calc(var(--pw)*.32) 42% at calc(100% - var(--pw)*.53) 36%,transparent 88%,#000 100%)}
+.me{position:absolute;z-index:-2;right:0;bottom:0;width:var(--pw);height:100%;object-fit:cover;object-position:50% 12%;mask-image:linear-gradient(90deg,transparent,#000 30%,#000 82%,transparent),linear-gradient(#000 76%,transparent);mask-composite:intersect}
+h1{font-size:clamp(44px,min(8vw,13svh),116px);font-weight:800;line-height:.95;letter-spacing:-.045em;margin:0 0 .16em -.03em}
+.role{font-size:clamp(17px,1.7vw,24px);line-height:1.3;font-weight:500;margin-bottom:8px}
+.bio{display:grid;grid-template-columns:max-content auto;justify-content:start;gap:2px 16px;margin:0;color:#f4f3fb;text-shadow:0 0 6px var(--bg),0 0 16px var(--bg)}
+.bio dt{color:#a9abc6}.bio dd{margin:0}
+.act{display:flex;gap:12px;margin-top:clamp(10px,2.2vh,22px)}
+.act a,button{font:inherit;font-size:15px;font-weight:500;min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border:1px solid #6c6e8c;border-radius:99px;background:#02020dcc;color:var(--ink);text-decoration:none;cursor:pointer}
+.act a{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.2vw,18px)}
+.card{position:relative;overflow:hidden;border-radius:14px;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 18px;isolation:isolate;border:1px solid #23253f;transition:border-color .4s}
+.card img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 22%,#02020de6 72%)}
+a.card{text-decoration:none}
+.card.on{border-color:var(--c)}.card.on img{transform:scale(1.06)}
+h2{font-size:clamp(20px,2vw,29px);font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:0 0 4px;color:var(--c)}
+.card p{font-size:15px;line-height:1.4;color:#dcdcea}
+@media(max-width:760px){
+.page{grid-template-rows:minmax(0,1fr) minmax(0,46%);padding-top:0}
+header{--pw:min(62vw,44svh);align-items:end}
+.me{right:-10px;height:88%;bottom:auto;top:0;mask-image:linear-gradient(90deg,transparent,#000 30%,#000 82%,transparent),linear-gradient(#000 48%,#0004 66%,transparent 90%)}
+.role{text-shadow:0 0 5px var(--bg),0 0 12px var(--bg)}
+#gl{opacity:.38;mask-image:radial-gradient(ellipse calc(var(--pw)*.34) 36% at calc(110% - var(--pw)*.53) 32%,transparent 88%,#000)}
+h1{font-size:clamp(38px,11.4vw,60px)}.bio{font-size:15px;line-height:1.4}.act{margin-top:10px}
+main{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:10px 12px}.card p{font-size:13px;line-height:1.3}}
+@media(max-height:640px){.card p{display:none}}
+/* small phones: keep the text below the face */
+@media(max-width:760px) and (max-height:700px){header{--pw:min(50vw,34svh)}.me{height:66%}h1{font-size:34px}.role{font-size:15px;margin-bottom:4px}.bio{font-size:14px;line-height:1.3;column-gap:10px}.act{margin-top:8px}}
+/* phones in landscape */
+@media(max-height:539px){.page{min-height:300px;grid-template-rows:minmax(0,1fr) minmax(0,30%);padding-bottom:12px;gap:10px}h1{font-size:clamp(34px,12svh,60px)}.role{font-size:16px;margin-bottom:4px}.bio{font-size:14px;line-height:1.35}.act{margin-top:8px}.card{padding:8px 14px}h2{font-size:19px;margin:0}}
+@media(prefers-reduced-motion:reduce){.card,.card img{transition:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <img class="me" src="images/haibin-xu.jpg" width="1000" height="1200" alt="Portrait of Haibin Xu">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div>
+    <h1>Haibin Xu</h1>
+    <p class="role">AI Engineer at Amazon Web Services (AWS)</p>
+    <dl class="bio">
+      <dt>Fields</dt><dd>Computer science, biology, finance</dd>
+      <dt>Experience</dt><dd>22 years</dd>
+      <dt>Contact</dt><dd><a href="mailto:xuhaibin.new@gmail.com">xuhaibin.new@gmail.com</a></dd>
+    </dl>
+    <div class="act"><a href="https://github.com/xuhaibin-cs">GitHub</a><button id="motion" type="button">Pause motion</button></div>
+  </div>
+</header>
+<main aria-label="Research areas">
+  <a class="card" href="https://github.com/xuhaibin-cs/ann" style="--c:#ff8fb8"><img src="images/ai.jpg" width="1440" height="900" alt="3D rendering of a layered neural network with its strongest connections glowing"><h2>AI</h2><p>Neural networks, Transformers and agents. <u>See MiniANN</u></p></a>
+  <section class="card" style="--c:#4fd6c0"><img src="images/finance.jpg" width="1440" height="900" alt="3D rendering of an implied volatility surface, coloured by height"><h2>Finance</h2><p>Risk, liquidity and AI-supported decisions</p></section>
+  <section class="card" style="--c:#93adff"><img src="images/life-sciences.jpg" width="1440" height="900" alt="CRISPR-Cas9 protein in blue holding guide RNA in pink and DNA in gold, rendered from PDB entry 5F9R"><h2>Life sciences</h2><p>Molecular biology and scientific visualization</p></section>
+  <a class="card" href="circle-of-fifths/index.html" style="--c:#ffc46b"><img src="images/music.jpg" width="1440" height="900" alt="3D rendering of grand piano keys in warm, low light"><h2>Music</h2><p>Harmony, composition and code. <u>Try the circle of fifths</u></p></a>
+</main>
+</div>
+<script>{
+// Hero: one particle cloud that morphs between four shapes, one per research area. Plain WebGL, no library.
+const cv=document.getElementById('gl'),btn=document.getElementById('motion'),links=[...document.querySelectorAll('.card')];
+const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});
+if(!gl)btn.hidden=true;else{
+const N=innerWidth<760?7000:15000,R=Math.random,G=()=>(R()+R()+R()-1.5)*.7,mk=f=>{const a=new Float32Array(N*3);for(let i=0;i<N;i++)a.set(f(i/N),i*3);return a};
+const node=l=>[(l-2.5)*.62,(Math.floor(R()*6)-2.5)*.3,(Math.floor(R()*4)-1.5)*.34];
+const edges=Array.from({length:70},(_,i)=>[node(i%5),node(i%5+1)]);
+const shapes=[
+ mk(()=>{if(R()<.42){const n=node(Math.floor(R()*6));return n.map(v=>v+G()*.03)}const[a,b]=edges[Math.floor(R()*70)],t=R(),e=t*t*(3-2*t);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e]}),
+ mk(()=>{let x=R()*2-1,z=R()*2-1;if(R()<.7){if(R()<.5)x=Math.round(x*13)/13;else z=Math.round(z*13)/13}return[x*1.55,-.55+(x*x*1.1-x*.35)/Math.pow((z+1)/2+.35,.6)*.75+.1*Math.sin(z*5+x*3),z*1.1]}),
+ mk(()=>{const x=(R()*2-1)*1.75,k=R();if(k<.66){const p=x*4.6+(k<.33?0:Math.PI);return[x+G()*.03,Math.cos(p)*.5+G()*.05,Math.sin(p)*.5+G()*.05]}const q=Math.round(x*11)/11,p=q*4.6,t=R()*2-1;return[q,Math.cos(p)*.5*t,Math.sin(p)*.5*t]}),
+ mk(()=>{const s=Math.floor(R()*14),x=R()*2-1,z=(s-6.5)/6.5,h=1+s%5;return[x*1.7,Math.sin((x+1)*Math.PI/2*h)*Math.cos(s*1.3)*.42*(1-.4*Math.abs(z)),z*.9]})];
+const col=[[[1,.5,.72],[.35,.42,1]],[[1,.72,.35],[.12,.68,.85]],[[1,.45,.66],[.4,.55,1]],[[1,.78,.4],[.72,.5,1]]];
+const sh=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);return o},pr=gl.createProgram();
+gl.attachShader(pr,sh(gl.VERTEX_SHADER,`attribute vec3 a,b;attribute float r;uniform float m,t,asp,px;uniform vec2 ms,off;uniform float sc;varying float h,f;
+void main(){float k=smoothstep(0.,1.,clamp(m*1.6-r*.6,0.,1.));vec3 p=mix(a,b,k);p+=sin(vec3(r*40.,r*71.,r*93.)+t)*(.012+.5*k*(1.-k));h=clamp(p.y*.9+.5,0.,1.);
+float y=.5*sin(t*.22)+ms.x*.5+.35,x=.28+ms.y*.3;p.xz=mat2(cos(y),sin(y),-sin(y),cos(y))*p.xz;p.yz=mat2(cos(x),sin(x),-sin(x),cos(x))*p.yz;
+float d=3.6-p.z;f=clamp(1.5-d*.27,.12,1.);gl_Position=vec4((p.x*sc*2.4/d)/asp+off.x,p.y*sc*2.4/d+off.y,0.,1.);gl_PointSize=px*(1.7+2.6*fract(r*17.))*3.4/d;}`));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision mediump float;uniform vec3 c0,c1;varying float h,f;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.05,d)*f*.95;gl_FragColor=vec4(mix(c1,c0,h)*a,a*.35);}`));
+gl.linkProgram(pr);gl.useProgram(pr);const U=n=>gl.getUniformLocation(pr,n),u={};for(const n of['m','t','asp','px','ms','off','sc','c0','c1'])u[n]=U(n);
+const buf=(d)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);return b},B=shapes.map(buf),rb=buf(new Float32Array(N).map(R));
+const at=(n,b,s)=>{const l=gl.getAttribLocation(pr,n);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,0,0)};
+at('r',rb,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+let from=0,to=0,m=1,t=0,hold=0,last=0,vis=true,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,raf=0,mx=0,my=0,sx=0,sy=0;
+const go=i=>{if(i===to)return;from=to;to=i;m=run?0:1;hold=0;links.forEach((a,j)=>a.classList.toggle('on',j===i));if(!run)draw()};
+function draw(){const small=innerWidth<760,e=m*m*(3-2*m),w=cv.width,h=cv.height;at('a',B[from],3);at('b',B[to],3);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.uniform1f(u.m,m);gl.uniform1f(u.t,t);gl.uniform1f(u.asp,w/h);gl.uniform1f(u.px,Math.min(devicePixelRatio||1,2));gl.uniform2f(u.ms,sx,sy);gl.uniform2f(u.off,small?.05:.03,small?-.28:-.12);gl.uniform1f(u.sc,small?.72:1.05);
+ const c=k=>col[from][k].map((v,i)=>v+(col[to][k][i]-v)*e);gl.uniform3fv(u.c0,c(0));gl.uniform3fv(u.c1,c(1));gl.drawArrays(gl.POINTS,0,N)}
+function tick(n){raf=0;const d=Math.min(.05,(n-last)/1000);last=n;t+=d;hold+=d;m=Math.min(1,m+d/1.9);sx+=(mx-sx)*.05;sy+=(my-sy)*.05;if(hold>6.5)go((to+1)%4);draw();kick()}
+function kick(){if(run&&vis&&!document.hidden&&!raf)raf=requestAnimationFrame(tick)}
+const size=new ResizeObserver(()=>{const p=Math.min(devicePixelRatio||1,2);cv.width=cv.clientWidth*p;cv.height=cv.clientHeight*p;draw()});size.observe(cv);
+const see=new IntersectionObserver(e=>{vis=e[0].isIntersecting;kick()});see.observe(cv);
+document.addEventListener('visibilitychange',kick);
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});
+links.forEach((a,i)=>{a.addEventListener('pointerenter',()=>go(i))});links[0].classList.add('on');
+const label=()=>btn.textContent=run?'Pause motion':'Play motion';label();btn.addEventListener('click',()=>{run=!run;label();kick()});
+draw();kick();
+}}</script>
+</body>
+</html>

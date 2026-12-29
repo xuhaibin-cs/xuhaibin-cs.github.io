@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>五度圈图解</title>
+<meta name="description" content="Interactive circle of fifths: pick a key to list its chords, see them on the piano and hear them. 中文 / 日本語 / English">
+<link rel="canonical" href="https://xuhaibin-cs.github.io/circle-of-fifths/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d080d);--ink:light-dark(#171314,#fbefe9);--ring:light-dark(#1b1718,#f6e9e1);--ring2:light-dark(#4a4043,#d3bfb8);--on:light-dark(#fff,#1d080d);--red:#c4122f;--soft:light-dark(#f7dfe2,#4b1520);--mark:light-dark(#ffd0d6,#8e0f25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Figtree","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+main,.in{max-width:1120px;margin:auto;padding:20px max(4vw,16px)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px 36px;align-items:start;padding-bottom:0}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:start}.mini{display:flex;gap:6px}.mini button{min-height:44px;font-size:14px;padding:4px 12px}h1{font-size:clamp(30px,4.4vw,42px);line-height:1.1;margin:0 0 4px}p{margin:0 0 8px;max-width:42em}
+svg{width:100%;display:block;margin:auto}#wheel{max-width:480px;overflow:visible}
+svg text{text-anchor:middle;dominant-baseline:central;font-weight:700;pointer-events:none}
+g[role=button]{cursor:pointer;outline:none}g[role=button]:focus-visible path{stroke:var(--red);stroke-width:5}
+h2{font-size:26px;line-height:1.2;margin:0}h3{font-size:16px;margin:12px 0 5px}.in h3{font-size:20px}
+header>div:first-child{flex:1 1 300px}:lang(ja){font-family:"Figtree","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif}
+.set{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px}
+button{font:inherit;font-weight:700;font-size:17px;line-height:1.25;min-height:50px;padding:4px 2px;border:2px solid var(--ink);background:none;color:inherit;border-radius:6px;cursor:pointer}
+button small{display:block;font-size:13px;font-weight:400}button:disabled{opacity:.35;cursor:default}button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+#piano{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--ink);margin-top:16px;padding:8px max(1.6vw,16px) 8px}
+#piano>div{max-width:2100px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,23vw,480px);gap:4px 20px;align-items:center}#kbs{overflow-x:auto;scrollbar-width:thin}#kb{min-width:980px}#staff{grid-area:1/2/3/3}#now{font-size:18px;margin:0}#now b{font-size:24px;margin-right:10px}
+#kb text{font-size:15px}#kb .s{font-size:12px}.bar{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:center;margin-bottom:6px}#kb [data-n]{cursor:pointer}
+.why{background:var(--soft);border-radius:8px;padding:12px 14px;margin:8px 0 4px;font-size:15px;line-height:1.55;scroll-margin:72px 0 10px}.why p{margin:0 0 6px}.why p:last-child{margin:0}
+.pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 10px;text-align:center;font-weight:700}.pick span{padding:5px 0;border-radius:5px;opacity:.5;line-height:1.25}.pick small{display:block;font-size:12px;font-weight:400}.pick .t{opacity:1;background:var(--ring);color:var(--on)}.pick .r{background:var(--red);color:#fff}
+.band{background:var(--soft)}.in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:16px 40px}
+@media(max-width:640px){.why{scroll-margin:72px 0 10px}main{grid-template-columns:minmax(0,1fr)}#piano>div{grid-template-columns:minmax(0,1fr) 46%;gap:4px 8px;align-items:center}#staff{grid-area:1/2}#kbs{grid-column:1/-1}#kb{min-width:900px}#now b{display:block}#wheel{max-width:400px}}
+.home{display:inline-block;padding:10px 0;color:inherit;font-size:15px}
+/* the page is always exactly one screen */
+html,body{height:100%;overflow:hidden}.app{height:100svh;display:flex;flex-direction:column}
+main{flex:1;width:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#kbs{scrollbar-width:none}main::-webkit-scrollbar,#kbs::-webkit-scrollbar{display:none}
+#piano{position:static;margin-top:0;flex:none}
+/* phones: a compact piano panel, below the chords in portrait and beside them in landscape */
+@media(max-width:640px),(max-width:999px) and (max-height:500px){
+#piano{padding:6px 16px 8px}#piano>div{grid-template-columns:minmax(0,1fr) 44%;gap:5px 10px}.bar{display:contents}
+#now{grid-area:1/1/2/3;font-size:16px;line-height:1.3;white-space:nowrap}#now b{display:inline;font-size:1.3em;margin-right:.4em}
+#do{grid-area:2/1}#oct{grid-area:3/1}#piano .mini button{flex:1;min-height:42px;font-size:13px;line-height:1.15;padding:2px 4px}
+#staff{grid-area:2/2/4/3;height:92px}#kbs{grid-area:4/1/5/3}.why{font-size:calc(14px*var(--f,1));line-height:1.5;padding:10px 12px}}
+@media(max-width:999px) and (max-height:500px){.app{flex-direction:row}main{flex:1 1 50%;height:100%;margin:0;grid-template-columns:minmax(0,1fr);padding-top:10px}
+#piano{flex:0 0 50%;border-top:0;border-left:2px solid var(--ink);display:grid;align-items:center}#piano>div{width:100%}#wheel{max-width:min(100%,88svh)}#staff{height:110px}}
+/* from 1000px: three columns, everything scales with the window (1rem = 16px at 1440 x 800) */
+@media(min-width:1000px){html{font-size:min(100vw/90,100svh/50)}body{font-size:1rem}
+main{max-width:none;overflow:hidden;padding:.7rem 1.6vw .6rem;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:.5rem 3vw;align-items:stretch}
+header{align-items:center}header{flex-wrap:nowrap}header>div:first-child{display:flex;align-items:baseline;gap:1.2rem;min-width:0}header p{margin:0;font-size:.9rem;white-space:nowrap;max-width:none}h1{font-size:1.8rem;margin:0;white-space:nowrap;flex:none}.mini{flex:none}.home{order:3;margin-left:auto;padding:0;font-size:1rem;white-space:nowrap}
+.mini{gap:.4rem}.mini button{min-height:2.3rem;font-size:.9rem;padding:.2rem .8rem;border-radius:.4rem}
+#wheel{max-width:none;width:100%;height:100%;margin:0}
+h2{font-size:1.5rem;display:inline;margin-right:.8rem}#sig{display:inline;margin:0}h3{font-size:1rem;line-height:1.3;margin:.5rem 0 .25rem}
+.set{grid-template-columns:repeat(5,minmax(0,1fr));gap:.35rem}#ch button{min-height:0;height:2.7rem;font-size:1.08rem;line-height:1.15;padding:0;border-radius:.4rem}#ch button small{font-size:.8rem}#ch button span{font-size:.85rem!important}
+#side{height:100%}.why{margin:0;padding:1.1rem 1.2rem;font-size:calc(1.05rem*var(--f,1));line-height:1.55;border-radius:.6rem}.why p{margin-bottom:.6em}.why b{font-size:1.35em}
+.pick{margin-bottom:.9em;font-size:1.1em;gap:.25rem}.pick span{padding:.45em 0;border-radius:.35rem}.pick small{font-size:.75em}
+#piano{padding:.5rem 1.6vw .6rem}#piano>div{max-width:none;grid-template-columns:minmax(0,1fr) 22%;gap:.2rem 1.6vw}
+.bar{margin-bottom:.2rem}#now{font-size:1.15rem}#now b{font-size:1.5rem;margin-right:.6rem}#kb{min-width:0;height:auto;max-height:11rem}#staff{height:13.2rem}}
+</style></head><body>
+<div class="app"><main>
+<header><div><a class="home" href="../index.html">Haibin Xu</a><h1 data-t="h">五度圈与和弦</h1><p data-t="i">点圈上的一个调，列出它的和弦。点和弦，看它的由来和键位，并听声音。</p></div><div id="lang" class="mini" role="group" aria-label="Language"><button data-l="zh" lang="zh-CN">中文</button><button data-l="ja" lang="ja">日本語</button><button data-l="en" lang="en">English</button></div></header>
+<svg id="wheel" viewBox="0 0 480 480" role="group" aria-label="五度圈：外圈大调，内圈关系小调"></svg>
+<section><h2 id="name"></h2><p id="sig"></p><div id="ch"></div></section>
+<aside id="side"></aside>
+</main>
+<div id="piano"><div><div class="bar"><p id="now" aria-live="polite"></p><div id="do" class="mini"><button data-m="0" id="fx"></button><button data-m="1" id="mv"></button></div><div id="oct" class="mini"><button data-o="-1"></button><button data-o="1"></button></div></div><div id="kbs" tabindex="0"><svg id="kb" viewBox="0 0 1146 166" role="group"></svg></div><svg id="staff" viewBox="0 -4 138 108" role="img"></svg></div></div></div>
+<script>{
+const $=i=>document.getElementById(i),N=p=>{const q=p+1,a=Math.floor(q/7);return 'FCGDAEB'[q-7*a]+(a<0?'♭'.repeat(-a):'♯'.repeat(a))};
+const P=[0,1,2,3,4,5,6,-5,-4,-3,-2,-1],W=[0,2,4,5,7,9,11],pc=p=>((p*7)%12+12)%12;
+// 所有位置都以“五度圈上的步数”表示；和弦性质 = 各音离根音的步数
+const Q={'':[0,4,1],m:[0,-3,1],dim:[0,-3,-6],maj7:[0,4,1,5],m7:[0,-3,1,-2],7:[0,4,1,-2],'m7♭5':[0,-3,-6,-2],dim7:[0,-3,-6,-9]};
+// [级数, 根音离主音的步数, 性质]
+const MAJ=[['三和弦',[['1级',0,''],['2级',2,'m'],['3级',4,'m'],['4级',-1,''],['5级',1,''],['6级',3,'m'],['7级',5,'dim']]],
+['七和弦',[['1级',0,'maj7'],['2级',2,'m7'],['3级',4,'m7'],['4级',-1,'maj7'],['5级',1,'7'],['6级',3,'m7'],['7级',5,'m7♭5']]],
+['副属和弦（推向另一个和弦）',[['→2级',3,'7'],['→3级',5,'7'],['→4级',0,'7'],['→5级',2,'7'],['→6级',4,'7']]],
+['借用和弦（来自同名小调）',[['4级小',-1,'m'],['♭3级',-3,''],['♭6级',-4,''],['♭7级',-2,'']]]];
+const MIN=[['三和弦',[['1级',0,'m'],['2级',2,'dim'],['3级',-3,''],['4级',-1,'m'],['5级小',1,'m'],['5级',1,''],['6级',-4,''],['7级',-2,''],['升7级',5,'dim']]],
+['七和弦',[['1级',0,'m7'],['2级',2,'m7♭5'],['3级',-3,'maj7'],['4级',-1,'m7'],['5级小',1,'m7'],['5级',1,'7'],['6级',-4,'maj7'],['7级',-2,'7'],['升7级',5,'dim7']]],
+['副属和弦（推向另一个和弦）',[['→4级',0,'7'],['→5级',2,'7'],['→6级',-3,'7']]],
+['其他常用和弦',[['♭2级',-5,''],['4级大',-1,''],['1级大',0,'']]]];
+const X={ja:{h:'五度圏とコード',i:'円の上の調を選ぶと、その調のコードが並びます。コードを選ぶと、成り立ちと鍵盤の位置が示され、音が鳴ります。',},
+en:{h:'Circle of fifths and chords',i:'Pick a key to list its chords. Pick a chord to see its origin and keys, and hear it.',},zh:{}};
+document.querySelectorAll('[data-t]').forEach(e=>X.zh[e.dataset.t]=e.textContent);
+const H={三和弦:['三和音','Triads'],七和弦:['七の和音','Seventh chords'],'副属和弦（推向另一个和弦）':['セカンダリードミナント（別のコードへ進む）','Secondary dominants (lead to another chord)'],'借用和弦（来自同名小调）':['借用和音（同主短調から）','Borrowed chords (from the parallel minor)'],其他常用和弦:['そのほかのよく使う和音','Other common chords']};
+const L3=(z,j,e)=>lang==='zh'?z:lang==='ja'?j:e,R=['','I','II','III','IV','V','VI','VII'];
+let lang=/^zh/.test(navigator.language)?'zh':/^ja/.test(navigator.language)?'ja':'en';try{const v=localStorage.getItem('lang');if(X[v])lang=v}catch{}
+const rom=(n,low)=>low?R[n].toLowerCase():R[n];
+// 级数标签：中文“4级小”，日文“4度 短”，英文用罗马数字
+function deg(d,q){if(lang==='zh')return d;if(lang==='ja')return d.replace('升','♯').replace('级','度').replace('小',' 短').replace('大',' 長');
+ const n=+d.match(/\d/)[0];if(d[0]==='→')return 'V7/'+rom(n,minor?n===4:[2,3,6].includes(n));
+ return (d[0]==='♭'?'♭':d[0]==='升'?'♯':'')+rom(n,/^(m(?!aj)|dim)/.test(q))+(q.startsWith('dim')?'°':q==='m7♭5'?'ø':'')}
+const wd=n=>L3(n+'级',n+'度',rom(+n,minor?n!=='5':'236'.includes(n)));
+const key=(p,m)=>{const a=N(p);return L3(a+(m?' 小调':' 大调'),`${a} ${m?'マイナー':'メジャー'}（${a.includes('♯')?'嬰':a.includes('♭')?'変':''}${'ハニホヘトイロ'['CDEFGAB'.indexOf(a[0])]}${m?'短調':'長調'}）`,`${a} ${m?'minor':'major'}`)};
+let k=0,minor=false,list=[],cur=0,mov=0,oct=4,open=-1,ctx,last;
+const wide=matchMedia('(min-width:1000px)');
+// 唱名：固定调以 C 为 do；首调以当前大调（小调用其关系大调）的主音为 do
+const S=p=>{const q=p-(mov?P[k]:0)+1,a=Math.floor(q/7);return (a<0?'♭'.repeat(-a):'♯'.repeat(a))+L3(['fa','do','sol','re','la','mi','si'],['ファ','ド','ソ','レ','ラ','ミ','シ'],['fa','do','sol','re','la','mi','ti'])[q-7*a]};
+const pt=(r,d)=>{const a=(d-90)*Math.PI/180;return (240+r*Math.cos(a)).toFixed(1)+' '+(240+r*Math.sin(a)).toFixed(1)};
+const arc=(r,R,d)=>`M${pt(R,d-15)}A${R} ${R} 0 0 1 ${pt(R,d+15)}L${pt(r,d+15)}A${r} ${r} 0 0 0 ${pt(r,d-15)}Z`;
+function draw(){
+ const p=P[k],t=minor?p+3:p,n=Math.abs(p),role={},at=(r,i,x)=>role[r+((i+12)%12)]=x;
+ if(minor){at('m',k,'1');at('m',k-1,'4');at('M',k+4,'5')}
+ else{at('M',k,'1');at('M',k-1,'4');at('M',k+1,'5');at('m',k,'6');at('m',k-1,'2');at('m',k+1,'3')}
+ $('wheel').innerHTML=P.map((q,i)=>{const d=i*30,s=q===6?'6♯/6♭':q===0?'0':Math.abs(q)+(q>0?'♯':'♭'),[sx,sy]=pt(222,d).split(' ');
+  return `<text x="${sx}" y="${sy}" font-size="17" fill="var(--ink)">${s}</text>`+['M','m'].map(R=>{
+   const big=R==='M',r=role[R+i],home=r==='1',[x,y]=pt(big?164:92,d).split(' '),nm=big?(q===6?'F♯/G♭':N(q)):N(q+3)+'m';
+   return `<g role="button" tabindex="0" data-i="${i}" data-r="${R}" aria-label="${nm}"><path d="${big?arc(126,202,d):arc(58,124,d)}" fill="${home?'var(--red)':r?'var(--mark)':big?'var(--ring)':'var(--ring2)'}" stroke="var(--bg)" stroke-width="2"/><g fill="${home?'#fff':r?'var(--ink)':'var(--on)'}"><text x="${x}" y="${+y-(r?8:0)}" font-size="${big?(q===6?19:26):15}">${nm}</text>${r?`<text x="${x}" y="${+y+(big?16:11)}" font-size="14">${wd(r)}</text>`:''}</g></g>`}).join('')}).join('');
+ const order=p>0?[...'FCGDAE'].slice(0,n).map(x=>x+'♯'):[...'BEADG'].slice(0,n).map(x=>x+'♭');
+ const g=p===6&&!minor,K=key(t,minor);
+ $('name').textContent=L3(K+(g?'（= G♭ 大调）':'')+'的和弦',K+(g?'＝ G♭':'')+'のコード','Chords in '+K+(g?' (= G♭ major)':''));
+ const o=order.join(L3('、','・',', '));
+ $('sig').textContent=n?L3(`${n} 个${p>0?'升':'降'}号：${o}`,`${p>0?'♯':'♭'}が${n}個：${o}`,`${n} ${p>0?'sharp':'flat'}${n>1?'s':''}: ${o}`):L3('没有升降号','調号なし','No sharps or flats');
+ $('wheel').setAttribute('aria-label',L3('五度圈：外圈大调，内圈关系小调','五度圏：外側が長調、内側が平行短調','Circle of fifths: major keys outside, relative minors inside'));
+ $('kb').setAttribute('aria-label',L3('88 键钢琴，标出当前和弦','選んだコードを示す88鍵の鍵盤','88-key piano showing the current chord'));
+ list=[];$('ch').innerHTML=(minor?MIN:MAJ).map(([h,a])=>`<h3>${L3(h,...H[h])}</h3><div class="set">`+a.map(([d,o,q])=>{list.push([d,t+o,q]);return `<button data-c="${list.length-1}"><small>${deg(d,q)}</small>${(v=>v.length>5?`<span style="font-size:${v.length>7?12:14}px">${v}</span>`:v)(N(t+o)+q)}</button>`}).join('')+'</div>').join('');
+ show(cur);document.querySelector('.why')?.remove();if(wide.matches||open===cur)why(cur);
+}
+// n 一律为 MIDI 编号：A0=21，中央 C（C4）=60，C8=108
+function show(i){cur=i;const [,root,q]=list[i],off=Q[q],rel=off.map(o=>pc(root)+(pc(root+o)-pc(root)+12)%12),lo=Math.min(...rel),hi=Math.max(...rel);
+ while(12*(oct+1)+lo<21)oct++;while(12*(oct+1)+hi>108)oct--;
+ const B=12*(oct+1),lit=new Map(off.map((o,j)=>[B+rel[j],[N(root+o),[L3('根','根','R'),'3','5','7'][j],!j,S(root+o)]]));
+ document.querySelectorAll('#ch button').forEach((x,j)=>x.setAttribute('aria-pressed',j===i));
+ $('now').innerHTML=`<b>${N(root)+q}</b>${off.map(o=>`${N(root+o)} ${S(root+o)}`).join(' – ')}`;
+ document.querySelectorAll('#do button').forEach((x,j)=>x.setAttribute('aria-pressed',j===mov));$('fx').textContent=L3('固定 do = C','固定ド ＝ C','Fixed do = C');$('mv').textContent=L3('首调 do = ','移動ド ＝ ','Movable do = ')+N(P[k]);
+ const [dn,up]=$('oct').children;dn.textContent=L3('低八度','オクターブ下','Octave down');up.textContent=L3('高八度','オクターブ上','Octave up');dn.disabled=B-12+lo<21;up.disabled=B+12+hi>108;
+ const base=mov?P[k]:0,sol=new Map([-1,0,1,2,3,4,5].map(d=>[pc(base+d),S(base+d)]));
+ let w='',bl='',lb='',mid=0;for(let n=21;n<=108;n++){const c=n%12,wi=W.indexOf(c),wh=wi>=0,L=lit.get(n),o=Math.floor(n/12)-1,x=1+22*(o*7+(wh?wi:W.indexOf(c-1)+1)-5)-(wh?0:6.5),wd=wh?22:13,h=wh?118:74,cx=x+wd/2;
+  const v=sol.get(c),g=`<g data-n="${n}"${L?' data-on="1"':''}><rect x="${x}" y="46" width="${wd}" height="${h}" rx="2" fill="${L?(L[2]?'#c4122f':'#ff9fb0'):wh?'#fff':'#1b1718'}" stroke="#1b1718"/>${v?`<text class="s" x="${cx}" y="${46+h-(wh?25:9)}"${wh?'':` style="font-size:${v.length>1&&lang==='ja'?6:8}px"`} fill="${L?(L[2]?'#fff':'#171314'):wh?'#6b6063':'#d9cdd0'}">${v}</text>`:''}${c===0?`<text class="s" x="${cx}" y="${46+h-9}" fill="${L&&L[2]?'#fff':'#171314'}">C${o}</text>`:''}</g>`;wh?w+=g:bl+=g;
+  // 和弦音的标注写在键盘上方，黑键也放得下
+  if(L){mid+=cx/lit.size;lb+=`<text x="${cx}" y="8" fill="${L[2]?'var(--red)':'currentColor'}">${L[0]}</text><text class="s" x="${cx}" y="23" fill="currentColor">${L[3]}</text><text class="s" x="${cx}" y="37" fill="currentColor">${L[1]}</text>`}}
+ $('kb').innerHTML=lb+w+bl;const K=$('kbs');K.scrollLeft=mid/1146*K.scrollWidth-K.clientWidth/2;staff(off.map((o,j)=>[B+rel[j],root+o]));fitNow();return [...lit.keys()]}
+// phones: keep the note names on one line, never below 12px
+function fitNow(){const n=$('now'),z=n.style;z.fontSize=z.whiteSpace='';if(wide.matches||n.scrollWidth<=n.clientWidth)return;z.fontSize=Math.max(12,Math.floor(parseFloat(getComputedStyle(n).fontSize)*n.clientWidth/n.scrollWidth*2)/2)+'px';if(n.scrollWidth>n.clientWidth)z.whiteSpace='normal'}
+// 和弦由来：每个和弦都能从某个七声音阶里“隔一个取一个”得到。音阶用离主音的五度步数表示，按 1–7 音排列
+const SC={maj:[0,2,4,-1,1,3,5],nat:[0,2,-3,-1,1,-4,-2],har:[0,2,-3,-1,1,-4,5],phr:[0,-5,-3,-1,1,-4,-2],dor:[0,2,-3,-1,1,3,-2]};
+const QN={'':['大三和弦','長三和音','major triad'],m:['小三和弦','短三和音','minor triad'],dim:['减三和弦','減三和音','diminished triad'],maj7:['大七和弦','長七の和音','major seventh chord'],m7:['小七和弦','短七の和音','minor seventh chord'],7:['属七和弦','属七の和音','dominant seventh chord'],'m7♭5':['半减七和弦','導七の和音（ハーフディミニッシュ）','half-diminished seventh chord'],dim7:['减七和弦','減七の和音','diminished seventh chord']};
+function origin(i){const [d,root,q]=list[i],t=minor?P[k]+3:P[k],o=root-t;let sc=minor?'nat':'maj',T=t,kind='';
+ if(d[0]==='→'){kind='sec';T=root-1;sc=(minor?d==='→4级':'236'.includes(d[1]))?'har':'maj'}
+ else if(!minor&&(o<-1||(o===-1&&q==='m'))){kind='bor';sc='nat'}
+ else if(minor&&(o===5||(o===1&&q!=='m'&&q!=='m7'))){kind='lead';sc='har'}
+ else if(minor&&o===-5){kind='nea';sc='phr'}else if(minor&&o===-1&&q===''){kind='dor';sc='dor'}else if(minor&&o===0&&q===''){kind='pic';sc='maj'}
+ const at=SC[sc].indexOf(root-T);return{kind,sc,T,at,run:Array.from({length:7},(_,j)=>T+SC[sc][(at+j)%7]),tones:Q[q].map(x=>root+x)}}
+function why(i){document.querySelector('.why')?.remove();const [d,root,q]=list[i],g=origin(i),{T,at,run,tones,kind}=g,t=minor?P[k]+3:P[k],nm=N(root)+q,min=g.sc!=='maj',dash=tones.map(N).join('–');
+ const scale={maj:key(T,false)+L3('音阶','の音階',''),nat:key(T,true)+L3('音阶','の音階',''),har:L3(`${N(T)} 和声小调音阶`,`${N(T)} 和声的短音階`,`${N(T)} harmonic minor`),phr:L3(`${N(T)} 小调音阶（第 2 音降半音）`,`${N(T)} マイナーの音階（第2音を半音下げる）`,`${N(T)} minor with a lowered 2nd`),dor:L3(`${N(T)} 小调音阶（第 6 音升半音）`,`${N(T)} マイナーの音階（第6音を半音上げる）`,`${N(T)} minor with a raised 6th`)}[g.sc];
+ const own=SC[minor?'nat':'maj'].map(x=>pc(t+x)),out=tones.filter(x=>!own.includes(pc(x))).map(N).join(L3('、','・',', ')),st=tones.slice(1).map((x,j)=>(pc(x)-pc(tones[j])+12)%12);
+ const steps=st.map((n,j)=>`${N(tones[j])}→${N(tones[j+1])} ${L3(`${n} 个半音（${n===3?'小':'大'}三度）`,`半音${n}個（${n===3?'短':'長'}3度）`,`${n} semitones (${n===3?'minor':'major'} third)`)}`).join(L3('，','、',', '));
+ const L=[L3(`取自 ${scale}：从第 ${at+1} 音 ${N(root)} 开始，隔一个取一个，得到 ${dash}。`,`${scale}で、第${at+1}音の ${N(root)} から一つおきに取ると ${dash} になります。`,`Take the ${scale} scale, start on note ${at+1} (${N(root)}) and pick every other note: ${dash}.`),
+  L3(`${steps}。这样叠起来就是${QN[q][0]}。`,`${steps}。この重なりが${QN[q][1]}です。`,`${steps}. Stacked this way they make a ${QN[q][2]}.`)];
+ if(kind==='sec'){const to=N(T)+(min?'m':'');L.push(L3(`它是 ${to} 的属七和弦：从 ${N(T)} 往上五度就是 ${N(root)}。它的 3 音 ${N(tones[1])} 离 ${N(T)} 只差半音，所以听起来很想走到 ${to}。`,`${to} に対する属七の和音です。${N(T)} の五度上が ${N(root)} です。3音の ${N(tones[1])} は ${N(T)} の半音下なので、${to} へ進みたくなる響きです。`,`It is the dominant seventh of ${to}: ${N(root)} is a fifth above ${N(T)}. Its third, ${N(tones[1])}, sits a semitone below ${N(T)}, so it pulls towards ${to}.`))}
+ if(kind==='bor')L.push(L3(`${key(t,false)}里本来没有它，是从主音相同的 ${key(t,true)}借来的，色彩会变暗。`,`${key(t,false)}にはもともとない和音で、主音が同じ${key(t,true)}から借りています。響きが少し暗くなります。`,`It does not belong to ${key(t,false)}. It is borrowed from ${key(t,true)}, which shares the same tonic, and sounds darker.`));
+ if(kind==='lead')L.push(L3(`自然小调的第 7 音 ${N(t-2)} 升高半音，变成 ${N(t+5)}，离主音 ${N(t)} 只差半音，因此更想回到 ${N(t)}m。`,`自然的短音階の第7音 ${N(t-2)} を半音上げて ${N(t+5)} にします。主音 ${N(t)} の半音下になるので、${N(t)}m へ戻る力が強まります。`,`The 7th note of natural minor, ${N(t-2)}, is raised to ${N(t+5)}, a semitone below the tonic ${N(t)}, so the pull back to ${N(t)}m is stronger.`));
+ if(kind==='nea')L.push(L3(`第 2 音 ${N(t+2)} 降低半音，变成 ${N(t-5)}，再以它为根音。这个和弦叫“那不勒斯和弦”，常接 5 级和弦。`,`第2音 ${N(t+2)} を半音下げた ${N(t-5)} を根音にします。「ナポリの和音」と呼ばれ、よく5度の和音へ進みます。`,`The 2nd note, ${N(t+2)}, is lowered to ${N(t-5)} and becomes the root. This is the Neapolitan chord, which often leads to V.`));
+ if(kind==='dor')L.push(L3(`第 6 音 ${N(t-4)} 升高半音，变成 ${N(t+3)}，4 级就从小和弦变成大和弦，听起来更明亮。`,`第6音 ${N(t-4)} を半音上げて ${N(t+3)} にすると、4度の和音が短三和音から長三和音に変わり、明るくなります。`,`Raising the 6th note, ${N(t-4)}, to ${N(t+3)} turns the iv chord from minor to major and brightens it.`));
+ if(kind==='pic')L.push(L3(`它来自主音相同的 ${key(t,false)}。小调乐曲有时用它结尾，叫“皮卡第三度”。`,`主音が同じ${key(t,false)}の和音です。短調の曲の終わりに使うことがあり、「ピカルディの3度」と呼ばれます。`,`It comes from ${key(t,false)}, which shares the same tonic. Pieces in minor sometimes end on it: the Picardy third.`));
+ if(out)L.push(L3(`${key(t,minor)}音阶以外的音：${out}。`,`${key(t,minor)}の音階にない音：${out}。`,`Notes outside the ${key(t,minor)} scale: ${out}.`));
+ const e=document.createElement('div');e.className='why';e.setAttribute('role','status');
+ e.innerHTML=`<p><b>${L3(nm+' 的由来',nm+' の成り立ち','Where '+nm+' comes from')}</b></p><div class="pick">${run.map((x,j)=>{const on=j%2===0&&j/2<tones.length;return `<span class="${on?'t':''}${j?'':' r'}"><small>${(at+j)%7+1}</small>${N(x)}</span>`}).join('')}</div>`+L.map(x=>`<p>${x}</p>`).join('');
+ if(wide.matches){const a=$('side');a.append(e);for(let f=1;f>.6&&e.offsetHeight>a.clientHeight;)e.style.setProperty('--f',f-=.04)}else{document.querySelectorAll('#ch button')[i].parentNode.after(e);const m=document.querySelector('main');if(e.offsetHeight+82>m.clientHeight)e.style.scrollMargin='6px 0';for(let f=1;f>.88&&e.offsetHeight+12>m.clientHeight;)e.style.setProperty('--f',f-=.04);if(open===i)e.scrollIntoView({block:'nearest'})}}
+
+// 五线谱：按音区自动用高音或低音谱表 + 调号 + 当前和弦。字形取自 Bravura 字体（Steinberg，SIL OFL 1.1），250 单位 = 一个线间
+const GL={"clef":"M376 415C374 427 376 428 382 434C398 449 419 470 438 491C522 583 572 702 572 815C572 902 548 988 507 1048C492 1070 466 1098 455 1098C441 1098 410 1072 390 1050C316 968 292 843 292 739C292 681 299 616 306 575C308 563 309 561 297 551C233 498 164 437 112 373C43 287 0 194 0 87C0 -87 119 -252 364 -252C387 -252 413 -250 433 -246C444 -244 446 -243 448 -255C460 -322 475 -409 475 -456C475 -604 375 -622 316 -622C262 -622 236 -606 236 -593C236 -586 245 -583 268 -576C299 -567 335 -540 335 -482C335 -427 300 -380 239 -380C172 -380 132 -433 132 -495C132 -560 171 -658 322 -658C389 -658 519 -628 519 -458C519 -401 501 -306 490 -244C488 -232 489 -233 503 -227C604 -187 671 -102 671 11C671 139 577 252 430 252C404 252 404 252 401 270ZM470 943C503 943 530 916 530 861C530 792 497 728 419 650C403 634 379 611 356 591C349 585 345 586 343 599C339 625 337 659 337 691C337 847 409 943 470 943ZM361 262C364 243 364 244 346 238C258 208 201 129 201 44C201 -46 248 -110 316 -133C324 -136 336 -139 343 -139C351 -139 355 -134 355 -128C355 -121 347 -118 340 -115C298 -97 268 -54 268 -8C268 49 307 92 368 109C384 113 386 112 388 101L438 -197C440 -208 439 -208 424 -211C408 -214 388 -216 368 -216C193 -216 80 -119 80 20C80 79 90 158 173 252C233 319 279 356 326 394C336 402 338 401 340 390ZM430 103C428 115 429 118 441 117C522 110 589 42 589 -46C589 -109 551 -160 495 -188C483 -194 481 -194 479 -182Z","bass":"M252 262C78 262 0 135 0 39C0 -41 42 -110 123 -110C186 -110 229 -66 229 -4C229 60 182 100 133 100C106 100 96 93 83 93C70 93 67 101 67 111C67 151 127 224 229 224C335 224 381 120 381 -37C381 -140 359 -260 297 -356C237 -449 134 -534 10 -605C1 -610 -5 -615 -5 -623C-5 -629 -1 -635 8 -635C13 -635 19 -633 25 -630C158 -565 286 -489 392 -375C479 -281 531 -159 531 -28C531 146 425 262 252 262ZM629 180C598 180 574 156 574 125C574 94 598 70 629 70C660 70 684 94 684 125C684 156 660 180 629 180ZM630 -71C599 -71 576 -94 576 -125C576 -156 599 -179 630 -179C661 -179 684 -156 684 -125C684 -94 661 -71 630 -71Z","flat":"M12 -170C15 -174 18 -175 21 -175C24 -175 27 -173 27 -173C57 -156 81 -129 106 -112C195 -50 226 11 226 57C226 114 182 150 136 153C129 153 122 152 115 150C104 147 92 143 81 136C75 131 64 122 59 122C57 122 56 122 54 123C47 126 43 133 43 140C44 162 50 402 50 422C50 433 41 439 31 439C17 439 1 429 0 411C0 411 4 -160 12 -170ZM47 -81C47 -81 44 -21 44 19C44 35 45 47 46 51C50 63 76 85 90 93C99 98 108 100 116 100C126 100 135 96 141 89C151 78 157 61 157 42C157 24 152 3 140 -18C127 -42 98 -74 68 -93C64 -95 61 -96 58 -96C49 -96 47 -86 47 -81Z","nat":"M141 181C139 181 138 180 137 180C137 180 73 157 47 157C41 157 37 158 37 162V329C37 336 31 341 25 341H12C5 341 0 336 0 329V-186C0 -192 3 -195 8 -195C9 -195 11 -194 12 -194C12 -194 14 -194 15 -193C29 -187 85 -163 114 -163C124 -163 131 -166 131 -174V-323C131 -330 136 -335 143 -335H156C162 -335 168 -330 168 -323V179C168 184 164 187 160 187C159 187 157 187 156 186ZM37 39C37 53 98 79 122 79C128 79 131 78 131 74V-29C131 -47 74 -70 49 -70C42 -70 37 -68 37 -64Z","sharp":"M237 118C244 121 249 129 249 135V206C249 211 246 214 242 214C240 214 239 214 237 213C237 213 217 205 212 204C205 204 198 209 198 217V339C198 345 192 350 184 350C174 350 168 345 168 339V209C167 199 164 186 155 180C143 173 109 159 92 155C83 155 80 167 80 175V295C80 301 73 306 66 306C56 306 50 301 50 295V160C50 146 44 136 38 133C32 130 12 122 12 122C5 120 0 112 0 106V35C0 29 3 26 8 26C9 26 11 27 12 27C12 27 27 33 34 37C35 37 36 38 37 38C44 38 50 28 50 20V-79C50 -90 45 -99 39 -102C33 -104 12 -113 12 -113C5 -115 0 -123 0 -129V-200C0 -206 3 -209 8 -209C9 -209 11 -208 12 -208C12 -208 26 -202 35 -199C36 -198 37 -198 38 -198C45 -198 50 -209 50 -214V-337C50 -343 56 -348 63 -348C73 -348 80 -343 80 -337V-198C80 -185 85 -178 90 -176L151 -151C152 -151 154 -150 155 -150C163 -150 168 -162 168 -168V-293C168 -299 174 -304 181 -304C192 -304 198 -299 198 -293V-151C198 -143 202 -131 209 -128C216 -125 237 -117 237 -117C244 -114 249 -106 249 -100V-29C249 -24 246 -21 242 -21C240 -21 239 -21 237 -22L211 -32C205 -32 198 -26 198 -14V79C198 86 203 105 211 108ZM168 -45C162 -65 115 -85 92 -85C86 -85 81 -83 80 -80C78 -76 77 -54 77 -30C77 1 78 36 80 44C82 61 128 82 153 82C160 82 166 80 168 76C170 71 172 46 172 19C172 -8 170 -36 168 -45Z","dsharp":"M190 -32C179 -26 143 -6 143 1C143 15 176 30 190 35C194 35 198 34 202 34C218 34 233 38 240 44C245 49 247 64 247 80C247 97 244 115 240 120C236 125 220 127 203 127C185 127 167 125 162 120C158 117 157 99 157 81C152 70 136 34 124 34C110 34 94 67 90 81C90 98 87 116 82 120C78 125 62 127 46 127C29 127 11 125 5 120C2 118 0 101 0 83C0 65 2 47 5 44C12 38 30 34 47 34C51 34 54 35 57 35C68 29 104 9 104 2C104 -11 72 -27 58 -32H48C30 -32 11 -34 5 -39C2 -42 0 -59 0 -77C0 -95 2 -113 5 -115C12 -121 28 -125 45 -125C60 -125 76 -122 82 -115C88 -110 90 -93 90 -77C90 -76 91 -74 92 -73C98 -59 110 -31 123 -31C136 -31 153 -63 157 -77C157 -95 158 -112 162 -115C169 -121 185 -125 202 -125C218 -125 233 -122 240 -115C245 -110 247 -95 247 -79C247 -62 244 -44 240 -39C235 -34 217 -32 200 -32Z","dflat":"M314 151C309 151 305 151 300 150C288 147 277 141 267 135C260 131 252 122 243 122C241 122 239 122 238 123C231 125 228 132 228 140C228 161 234 402 234 421C234 432 225 437 215 437C202 437 186 428 184 411C184 411 185 274 187 135C172 145 155 151 136 151H130C125 151 120 151 116 150C104 147 93 141 83 135C75 131 68 122 59 122C57 122 56 122 54 123C47 125 43 132 43 140C43 161 50 402 50 421C50 432 41 437 31 437C17 437 1 428 0 411C0 411 5 -161 12 -170C15 -174 18 -175 21 -175C24 -175 27 -173 27 -173C58 -157 83 -129 106 -112C143 -86 171 -59 190 -35C192 -110 194 -167 197 -170C200 -174 203 -175 205 -175C208 -175 211 -173 211 -173C242 -157 266 -129 289 -113C379 -50 411 11 411 57C411 113 367 150 320 151ZM141 -18C128 -42 99 -73 67 -93C64 -95 60 -96 58 -96C50 -96 47 -86 47 -80C47 -80 44 -21 44 18C44 34 45 46 46 50C50 63 77 85 91 93C100 98 109 100 117 100C127 100 135 97 141 90C151 78 157 61 157 41C157 23 152 2 141 -18ZM324 -18C312 -42 283 -73 251 -93C247 -95 244 -96 242 -96C234 -96 231 -86 231 -80C231 -80 228 -11 228 27C228 38 228 47 229 50C233 63 260 85 275 93C284 98 293 100 301 100C311 100 319 97 325 90C334 78 340 61 340 41C340 23 335 3 324 -18Z","note":"M216 125C83 125 0 70 0 2C0 -65 57 -125 206 -125C370 -125 422 -68 422 2C422 73 309 125 216 125ZM111 63C122 98 159 103 190 103C259 103 314 29 314 -31C314 -38 313 -44 312 -50C307 -75 293 -92 268 -98C258 -101 247 -102 237 -102C228 -102 220 -101 211 -98C194 -93 178 -84 164 -72C156 -65 149 -58 143 -50C123 -27 108 7 108 39C108 47 109 55 111 63Z"};
+const SP=8; // 音级编号：C4=28；高音谱表最下线 E4=30，低音谱表最下线 G2=18
+const gly=(n,x,y,c='currentColor')=>`<path d="${GL[n]}" fill="${c}" transform="translate(${x} ${y}) scale(${SP/250} ${-SP/250})"/>`,line=(x,y,w)=>`<path d="M${x} ${y}h${w}" stroke="currentColor"/>`;
+function staff(notes){const p=P[k],n=Math.abs(p),sh=p>0,sig=(sh?[38,35,39,36,33,37,34]:[34,37,33,36,32,35,31]).slice(0,n),inKey={};sig.forEach(s=>inKey[s%7]=sh?1:-1);
+ // 由音名与音高求谱面位置，E♯、C♭ 等也落在正确的线或间上
+ const pos=notes.map(([m,q],j)=>{const a=Math.floor((q+1)/7),l='CDEFGAB'.indexOf('FCGDAEB'[q+1-7*a]);return{a,l,root:!j,s:((m-a-W[l])/12-1)*7+l}}).sort((x,y)=>y.s-x.s);
+ let sft=0;while(pos[0].s-7*sft>43)sft++;while(pos.at(-1).s-7*sft<14)sft--; // 太高或太低时用 8va / 15ma 等记号
+ pos.forEach(o=>o.s-=7*sft);const top=pos[0].s,low=pos.at(-1).s,tr=low>=25,b=tr?30:18,Y=s=>67-(s-b)*SP/2,X=Math.max(68+n*8,78+n*4),cols=[];
+ let h='';for(let i=0;i<5;i++)h+=line(2,Y(b+i*2),134);
+ h+=(tr?gly('clef',5,Y(32)):gly('bass',5,Y(24)))+sig.map((s,i)=>gly(sh?'sharp':'flat',32+i*8,Y(tr?s:s-14))).join('');
+ if(sft)h+=`<text x="${X+7}" y="${sft>0?Y(Math.max(top,b+8))-10:Y(Math.min(low,b))+12}" font-size="10" font-style="italic" fill="currentColor">${sft>0?['8va','15ma'][sft-1]:['8vb','15mb'][-sft-1]}</text>`;
+ for(const {a,l,s,root} of pos){for(let v=b-2;v>=s;v-=2)h+=line(X-5,Y(v),24);for(let v=b+10;v<=s;v+=2)h+=line(X-5,Y(v),24);
+  h+=gly('note',X,Y(s),root?'var(--red)':'currentColor');
+  if(a!==(inKey[l]||0)){let c=0;while(cols[c]!==undefined&&cols[c]-s<6)c++;cols[c]=s;h+=gly({'-2':'dflat','-1':'flat',0:'nat',1:'sharp',2:'dsharp'}[a],X-12-c*10,Y(s))}}
+ $('staff').innerHTML=h;$('staff').setAttribute('aria-label',L3('五线谱：','五線譜：','Staff: ')+notes.map(x=>N(x[1])).join(' '))}
+let wave;function sound(ns){ctx??=new AudioContext();wave??=ctx.createPeriodicWave(new Float32Array(9),new Float32Array([0,1,.45,.3,.16,.1,.07,.04,.03]));ctx.resume();const T=ctx.currentTime+.02;
+ if(last)last.gain.setTargetAtTime(0,T,.03);const m=last=ctx.createGain();m.gain.value=.8;m.connect(ctx.destination);
+ ns.forEach(n=>{const o=ctx.createOscillator(),a=ctx.createGain();o.setPeriodicWave(wave);o.frequency.value=440*2**((n-69)/12);a.gain.setValueAtTime(0,T);a.gain.linearRampToValueAtTime(.2,T+.012);a.gain.exponentialRampToValueAtTime(.001,T+2.2);o.connect(a).connect(m);o.start(T);o.stop(T+2.3)})}
+function pick(e){const w=e.target.closest('g[role=button]');if(!w)return;const r=w.dataset.r;k=+w.dataset.i;minor=r==='m';cur=0;open=-1;draw();sound(show(0));$('wheel').querySelector(`[data-i="${k}"][data-r="${r}"]`).focus({preventScroll:true})}
+$('wheel').addEventListener('click',pick);
+$('wheel').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+$('ch').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const i=open=+b.dataset.c;sound(show(i));why(i)}});
+$('kb').addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(g)sound([+g.dataset.n])});
+$('oct').addEventListener('click',e=>{const b=e.target.closest('button');if(b){oct+=+b.dataset.o;sound(show(cur))}});
+$('do').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mov=+b.dataset.m;show(cur)}});
+function setLang(l){lang=l;document.documentElement.lang=l==='zh'?'zh-CN':l;document.title=X[l].h;try{localStorage.setItem('lang',l)}catch{}
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=X[l][e.dataset.t]);
+ document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));draw()}
+$('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)});
+setLang(lang);
+addEventListener('resize',draw);
+}</script></body></html>
