@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <title>Haibin Xu</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Haibin Xu, AI Engineer at Amazon (AWS). Research in AI, finance, life sciences and music.">
+<meta name="description" content="Haibin Xu, AI Engineer at Amazon (AWS). Research in AI, economics, finance, life sciences and music.">
 <meta name="theme-color" content="#02020d">
 <meta property="og:title" content="Haibin Xu">
-<meta property="og:description" content="AI Engineer at Amazon (AWS). Research in AI, finance, life sciences and music.">
+<meta property="og:description" content="AI Engineer at Amazon (AWS). Research in AI, economics, finance, life sciences and music.">
 <meta property="og:type" content="profile">
 <meta property="og:url" content="https://xuhaibin-cs.github.io/">
 <meta property="og:image" content="https://xuhaibin-cs.github.io/images/haibin-xu.jpg">
@@ -34,13 +34,39 @@ h1{font-size:clamp(44px,min(8vw,13svh),116px);font-weight:800;line-height:.95;le
 .act a,button{font:inherit;font-size:15px;font-weight:500;min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border:1px solid #6c6e8c;border-radius:99px;background:#02020dcc;color:var(--ink);text-decoration:none;cursor:pointer}
 .act a{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.2vw,18px)}
-.card{position:relative;overflow:hidden;border-radius:14px;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 18px;isolation:isolate;border:1px solid #23253f;transition:border-color .4s}
-.card img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transition:transform .8s}
-.card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 22%,#02020de6 72%)}
+.card{
+  --crop:50% 50%;
+  position:relative;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;
+  min-width:0;border:1px solid #25263d;border-radius:12px;background:#090a16;
+  box-shadow:0 8px 24px #0005;transition:border-color .35s ease;
+}
+.card-media{
+  position:relative;overflow:hidden;background:#050611;
+  border-bottom:1px solid color-mix(in srgb,var(--c) 19%,#101120);
+}
+.card-media img{
+  width:100%;height:100%;object-fit:cover;object-position:var(--crop);
+  transition:transform .6s ease;
+}
+.card-media::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 0 1px #ffffff0b,inset 0 -18px 30px -24px #000b;
+}
+.card-copy{
+  display:flex;flex-direction:column;justify-content:flex-start;gap:4px;
+  min-height:76px;padding:11px 15px 12px;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--c) 7%,#090a16),#090a16 80%);
+}
+.card[data-area="ai"]{--crop:50% 54%}
+.card[data-area="finance"]{--crop:55% 54%}
+.card[data-area="life"]{--crop:49% 33%}
+.card[data-area="music"]{--crop:57% 50%}
 a.card{text-decoration:none}
-.card.on{border-color:var(--c)}.card.on img{transform:scale(1.06)}
-h2{font-size:clamp(20px,2vw,29px);font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:0 0 4px;color:var(--c)}
-.card p{font-size:15px;line-height:1.4;color:#dcdcea}
+.card.on,.card:focus-visible{border-color:color-mix(in srgb,var(--c) 65%,#25263d)}
+@media(hover:hover){a.card:hover .card-media img{transform:scale(1.045)}}
+h2{font-size:clamp(18px,1.75vw,25px);font-weight:800;line-height:1.12;letter-spacing:-.02em;margin:0;color:var(--c)}
+.card p{font-size:13px;line-height:1.35;color:#cdcde0}
+a.card u{text-underline-offset:3px;text-decoration-color:#cdcde085}
 @media(max-width:760px){
 .page{grid-template-rows:minmax(0,1fr) minmax(0,46%);padding-top:0}
 header{--pw:min(62vw,44svh);align-items:end}
@@ -48,12 +74,21 @@ header{--pw:min(62vw,44svh);align-items:end}
 .role{text-shadow:0 0 5px var(--bg),0 0 12px var(--bg)}
 #gl{opacity:.38;mask-image:radial-gradient(ellipse calc(var(--pw)*.34) 36% at calc(110% - var(--pw)*.53) 32%,transparent 88%,#000)}
 h1{font-size:clamp(38px,11.4vw,60px)}.bio{font-size:15px;line-height:1.4}.act{margin-top:10px}
-main{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:10px 12px}.card p{font-size:13px;line-height:1.3}}
-@media(max-height:640px){.card p{display:none}}
+main{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}.card-copy{min-height:0;padding:8px 10px}.card p{font-size:12px;line-height:1.3}}
+@media(max-height:640px){.card-copy{min-height:0;padding-block:8px}.card p{display:none}}
 /* small phones: keep the text below the face */
 @media(max-width:760px) and (max-height:700px){header{--pw:min(50vw,34svh)}.me{height:66%}h1{font-size:34px}.role{font-size:15px;margin-bottom:4px}.bio{font-size:14px;line-height:1.3;column-gap:10px}.act{margin-top:8px}}
 /* phones in landscape */
-@media(max-height:539px){.page{min-height:300px;grid-template-rows:minmax(0,1fr) minmax(0,30%);padding-bottom:12px;gap:10px}h1{font-size:clamp(34px,12svh,60px)}.role{font-size:16px;margin-bottom:4px}.bio{font-size:14px;line-height:1.35}.act{margin-top:8px}.card{padding:8px 14px}h2{font-size:19px;margin:0}}
+@media(max-height:539px){.page{min-height:300px;grid-template-rows:minmax(0,1fr) minmax(0,30%);padding-bottom:12px;gap:10px}h1{font-size:clamp(34px,12svh,60px)}.role{font-size:16px;margin-bottom:4px}.bio{font-size:14px;line-height:1.35}.act{margin-top:8px}.card-copy{padding:6px 10px}h2{font-size:17px}}
+@supports(grid-template-rows:subgrid){
+main{grid-template-rows:minmax(0,1fr) auto;row-gap:0}
+.card{grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
+@media(max-width:760px){
+main{grid-template-rows:repeat(2,minmax(0,1fr) auto);row-gap:0}
+.card:nth-child(-n+2){margin-bottom:5px}
+.card:nth-child(n+3){margin-top:5px}
+}
+}
 @media(prefers-reduced-motion:reduce){.card,.card img{transition:none}}
 </style>
 </head>
@@ -73,10 +108,22 @@ main{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:10px 12px}.card
   </div>
 </header>
 <main aria-label="Research areas">
-  <a class="card" href="https://github.com/xuhaibin-cs/ann" style="--c:#ff8fb8"><img src="images/ai.jpg" width="1440" height="900" alt="3D rendering of a layered neural network with its strongest connections glowing"><h2>AI</h2><p>Neural networks, Transformers and agents. <u>See MiniANN</u></p></a>
-  <section class="card" style="--c:#4fd6c0"><img src="images/finance.jpg" width="1440" height="900" alt="3D rendering of an implied volatility surface, coloured by height"><h2>Finance</h2><p>Risk, liquidity and AI-supported decisions</p></section>
-  <section class="card" style="--c:#93adff"><img src="images/life-sciences.jpg" width="1440" height="900" alt="CRISPR-Cas9 protein in blue holding guide RNA in pink and DNA in gold, rendered from PDB entry 5F9R"><h2>Life Sciences</h2><p>Molecular biology and scientific visualization</p></section>
-  <a class="card" href="circle-of-fifths/index.html" style="--c:#ffc46b"><img src="images/music.jpg" width="1440" height="900" alt="3D rendering of grand piano keys in warm, low light"><h2>Music</h2><p>Harmony, composition and code. <u>Try the circle of fifths</u></p></a>
+  <a class="card" data-area="ai" href="https://github.com/xuhaibin-cs/ann" style="--c:#ff8fb8">
+    <div class="card-media"><img src="images/ai.jpg" width="1440" height="900" alt="3D rendering of a layered neural network with its strongest connections glowing"></div>
+    <div class="card-copy"><h2>AI</h2><p>Neural networks, Transformers and agents. <u>See MiniANN</u></p></div>
+  </a>
+  <section class="card" data-area="finance" style="--c:#4fd6c0">
+    <div class="card-media"><img src="images/finance.jpg" width="1440" height="900" alt="3D rendering of brushed metal and glass bars with a golden line rising across their tops"></div>
+    <div class="card-copy"><h2>Economics &amp; Finance</h2><p>Risk, liquidity and AI-supported decisions</p></div>
+  </section>
+  <section class="card" data-area="life" style="--c:#93adff">
+    <div class="card-media"><img src="images/life-sciences.jpg" width="1440" height="900" alt="CRISPR-Cas9 protein in blue holding guide RNA in pink and DNA in gold, rendered from PDB entry 5F9R"></div>
+    <div class="card-copy"><h2>Life Sciences</h2><p>Molecular biology and scientific visualization</p></div>
+  </section>
+  <a class="card" data-area="music" href="circle-of-fifths/index.html" style="--c:#ffc46b">
+    <div class="card-media"><img src="images/music.jpg" width="1440" height="900" alt="3D rendering of grand piano keys in warm, low light"></div>
+    <div class="card-copy"><h2>Music</h2><p>Harmony, composition and code. <u>Try the circle of fifths</u></p></div>
+  </a>
 </main>
 </div>
 <script>{
