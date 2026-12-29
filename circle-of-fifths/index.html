@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<title>五度圈图解</title>
-<meta name="description" content="Interactive circle of fifths: pick a key to list its chords, see them on the piano and hear them. 中文 / 日本語 / English">
+<html lang="en"><head><meta charset="utf-8">
+<title>Circle of fifths and chords</title>
+<meta name="description" content="Interactive circle of fifths: pick a key to list its chords, see them on the piano and hear them. English / 中文 / 日本語">
 <link rel="canonical" href="https://xuhaibin-cs.github.io/circle-of-fifths/">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -55,8 +55,8 @@ h2{font-size:1.5rem;display:inline;margin-right:.8rem}#sig{display:inline;margin
 .bar{margin-bottom:.2rem}#now{font-size:1.15rem}#now b{font-size:1.5rem;margin-right:.6rem}#kb{min-width:0;height:auto;max-height:11rem}#staff{height:13.2rem}}
 </style></head><body>
 <div class="app"><main>
-<header><div><a class="home" href="../index.html">Haibin Xu</a><h1 data-t="h">五度圈与和弦</h1><p data-t="i">点圈上的一个调，列出它的和弦。点和弦，看它的由来和键位，并听声音。</p></div><div id="lang" class="mini" role="group" aria-label="Language"><button data-l="zh" lang="zh-CN">中文</button><button data-l="ja" lang="ja">日本語</button><button data-l="en" lang="en">English</button></div></header>
-<svg id="wheel" viewBox="0 0 480 480" role="group" aria-label="五度圈：外圈大调，内圈关系小调"></svg>
+<header><div><a class="home" href="../index.html">Haibin Xu</a><h1 data-t="h">Circle of fifths and chords</h1><p data-t="i">Pick a key to list its chords. Pick a chord to see its origin and keys, and hear it.</p></div><div id="lang" class="mini" role="group" aria-label="Language"><button data-l="en" lang="en">English</button><button data-l="zh" lang="zh-CN">中文</button><button data-l="ja" lang="ja">日本語</button></div></header>
+<svg id="wheel" viewBox="0 0 480 480" role="group" aria-label="Circle of fifths: major keys outside, relative minors inside"></svg>
 <section><h2 id="name"></h2><p id="sig"></p><div id="ch"></div></section>
 <aside id="side"></aside>
 </main>
@@ -76,11 +76,11 @@ const MIN=[['三和弦',[['1级',0,'m'],['2级',2,'dim'],['3级',-3,''],['4级',
 ['副属和弦（推向另一个和弦）',[['→4级',0,'7'],['→5级',2,'7'],['→6级',-3,'7']]],
 ['其他常用和弦',[['♭2级',-5,''],['4级大',-1,''],['1级大',0,'']]]];
 const X={ja:{h:'五度圏とコード',i:'円の上の調を選ぶと、その調のコードが並びます。コードを選ぶと、成り立ちと鍵盤の位置が示され、音が鳴ります。',},
-en:{h:'Circle of fifths and chords',i:'Pick a key to list its chords. Pick a chord to see its origin and keys, and hear it.',},zh:{}};
-document.querySelectorAll('[data-t]').forEach(e=>X.zh[e.dataset.t]=e.textContent);
+en:{h:'Circle of fifths and chords',i:'Pick a key to list its chords. Pick a chord to see its origin and keys, and hear it.',},zh:{h:'五度圈与和弦',i:'点圈上的一个调，列出它的和弦。点和弦，看它的由来和键位，并听声音。'}};
 const H={三和弦:['三和音','Triads'],七和弦:['七の和音','Seventh chords'],'副属和弦（推向另一个和弦）':['セカンダリードミナント（別のコードへ進む）','Secondary dominants (lead to another chord)'],'借用和弦（来自同名小调）':['借用和音（同主短調から）','Borrowed chords (from the parallel minor)'],其他常用和弦:['そのほかのよく使う和音','Other common chords']};
 const L3=(z,j,e)=>lang==='zh'?z:lang==='ja'?j:e,R=['','I','II','III','IV','V','VI','VII'];
-let lang=/^zh/.test(navigator.language)?'zh':/^ja/.test(navigator.language)?'ja':'en';try{const v=localStorage.getItem('lang');if(X[v])lang=v}catch{}
+// English unless the visitor picked another language here
+let lang='en';try{const v=localStorage.getItem('fifths-lang');if(X[v])lang=v}catch{}
 const rom=(n,low)=>low?R[n].toLowerCase():R[n];
 // 级数标签：中文“4级小”，日文“4度 短”，英文用罗马数字
 function deg(d,q){if(lang==='zh')return d;if(lang==='ja')return d.replace('升','♯').replace('级','度').replace('小',' 短').replace('大',' 長');
@@ -180,10 +180,10 @@ $('ch').addEventListener('click',e=>{const b=e.target.closest('button');if(b){co
 $('kb').addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(g)sound([+g.dataset.n])});
 $('oct').addEventListener('click',e=>{const b=e.target.closest('button');if(b){oct+=+b.dataset.o;sound(show(cur))}});
 $('do').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mov=+b.dataset.m;show(cur)}});
-function setLang(l){lang=l;document.documentElement.lang=l==='zh'?'zh-CN':l;document.title=X[l].h;try{localStorage.setItem('lang',l)}catch{}
+function setLang(l){lang=l;document.documentElement.lang=l==='zh'?'zh-CN':l;document.title=X[l].h;
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=X[l][e.dataset.t]);
  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));draw()}
-$('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)});
+$('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setLang(b.dataset.l);try{localStorage.setItem('fifths-lang',lang)}catch{}});
 setLang(lang);
 addEventListener('resize',draw);
 }</script></body></html>
