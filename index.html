@@ -132,7 +132,7 @@ main{grid-template-rows:minmax(0,1fr) auto}
 </header>
 <main aria-label="Research areas">
   <a class="card" data-area="ai" href="https://github.com/xuhaibin-cs/ann" style="--c:#ff8fb8">
-    <div class="card-media"><img src="images/ai.jpg" width="1440" height="900" alt="3D rendering of a layered neural network with its strongest connections glowing"></div>
+    <div class="card-media"><img src="images/ai.jpg" width="1440" height="900" alt="3D rendering of glowing brain neurons with branching dendrites"></div>
     <div class="card-copy"><h2>AI</h2><p>Neural networks, Transformers and agents. <u>See MiniANN</u></p></div>
   </a>
   <section class="card" data-area="finance" style="--c:#4fd6c0">
@@ -158,30 +158,71 @@ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const phone=matchMedia('(max-width:760px)');
 const mix=(a,b,t)=>a+(b-a)*t;
 
+// Three cells with branching dendrites, as short segments. The seed is fixed, so they always grow the same way.
+function growNeurons(){
+  let seed=23;
+  const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296};
+  const any=()=>[rnd()*2-1,rnd()*2-1,rnd()*2-1];
+  const unit=v=>{const l=Math.hypot(...v)||1;return v.map(c=>c/l)};
+  const cells=[{x:-.05,y:.02,z:0,size:1.2},{x:-1.2,y:.16,z:-.3,size:.85},{x:1.2,y:-.1,z:.05,size:.9}];
+  if(phone.matches)for(const c of cells)c.x-=.13;      // centred in the band
+  const segments=[];let total=0;
+  const grow=(p,d,r,path,steps,size,depth)=>{
+    let bend=any();
+    for(let i=0;i<steps;i++){
+      bend=bend.map((v,c)=>v*.8+any()[c]*.4);
+      d=unit(d.map((v,c)=>v+bend[c]*.17));
+      const q=p.map((v,c)=>v+d[c]*.056*size), r1=Math.max(.005,r*.88);
+      total+=.55+r*16;
+      segments.push({a:p,b:q,r0:r,r1,s0:path,s1:path+.05,upTo:total});
+      if(depth<2&&i>2&&i<steps-3&&rnd()<.17){
+        const side=any();
+        grow(q,unit(d.map((v,c)=>v+side[c]*.8)),r1*.85,path+.05,Math.round((steps-i)*(.7+.4*rnd())),size,depth+1);
+      }
+      p=q;r=r1;path+=.05;
+    }
+  };
+  for(const c of cells){
+    const turn=rnd()*6.28;
+    for(let k=0;k<7;k++){
+      const angle=turn+k*6.283/7+(rnd()-.5)*.4, d=unit([Math.cos(angle)*1.15,Math.sin(angle),(rnd()-.5)*.7]);
+      grow([c.x+d[0]*.06*c.size,c.y+d[1]*.06*c.size,c.z+d[2]*.06*c.size],d,.042*c.size,0,15+Math.floor(rnd()*6),c.size,0);
+    }
+  }
+  const pick=u=>{
+    let lo=0,hi=segments.length-1;
+    while(lo<hi){const mid=(lo+hi)>>1;if(segments[mid].upTo<u*total)lo=mid+1;else hi=mid}
+    return segments[lo];
+  };
+  // On upright phones the shapes are stretched sideways; narrower scatter keeps the cell bodies round.
+  return {cells,pick,narrow:phone.matches?.6:1};
+}
+
 function createCloud(){
   const gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false});
   if(!gl)return null;
   const N=phone.matches?11000:26000, R=Math.random, tau=2*Math.PI;
   const G=()=>(R()+R()+R()+R()-2)*.86;       // roughly normal, spread about .5
   const make=point=>{
-    const a=new Float32Array(N*3);
+    const a=new Float32Array(N*4);
     for(let i=0;i<N;i++){
-      const p=point();
+      const [x,y,z,path=-1]=point();
       // Some particles stay loose around every shape, so it never looks like a hard outline.
-      const loose=R()<.1?.32:.018;
-      a.set([p[0]+G()*loose,p[1]+G()*loose,p[2]+G()*loose],i*3);
+      const stray=R()<.1, loose=stray?.32:path<0?.018:.004;
+      a.set([x+G()*loose,y+G()*loose,z+G()*loose,stray?-1:path],i*4);
     }
     return a;
   };
-  const layers=[3,5,6,5,3];
-  const unit=l=>[(l-2)*.78,(Math.floor(R()*layers[l])-(layers[l]-1)/2)*.3,R()<.5?-.3:.3];
+  const neurons=growNeurons();
   const shapes=[
-    // AI: layers of glowing units, with a faint stream of signals between them
+    // AI: brain cells reaching for each other; the fourth value is the way from the cell body, for the signals
     make(()=>{
-      const l=Math.floor(R()*layers.length), a=unit(l);
-      if(R()<.7||l===layers.length-1){const s=.02+.085*R();return a.map(v=>v+G()*s)}
-      const b=unit(l+1), t=R(), e=t*t*(3-2*t);
-      return [mix(a[0],b[0],t)+G()*.05,mix(a[1],b[1],e)+G()*.07,mix(a[2],b[2],e)+G()*.07];
+      if(R()<.16){
+        const c=neurons.cells[Math.floor(R()*neurons.cells.length)], s=(R()<.6?.05:.1)*c.size;
+        return [c.x+G()*s*neurons.narrow,c.y+G()*s,c.z+G()*s,0];
+      }
+      const p=neurons.pick(R()), t=R(), s=mix(p.r0,p.r1,t);
+      return [mix(p.a[0],p.b[0],t)+G()*s*neurons.narrow,mix(p.a[1],p.b[1],t)+G()*s,mix(p.a[2],p.b[2],t)+G()*s,mix(p.s0,p.s1,t)];
     }),
     // Economics and finance: a landscape that climbs towards one side
     make(()=>{
@@ -209,28 +250,31 @@ function createCloud(){
   ];
   const program=gl.createProgram();
   const add=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);gl.attachShader(program,s)};
-  add(gl.VERTEX_SHADER,`attribute vec3 a,b;attribute float r;
-uniform float m,t,aspect,px,scale,stretch,swing;uniform vec2 look,offset;varying float height,glow;
+  add(gl.VERTEX_SHADER,`attribute vec4 a,b;attribute float r;
+uniform float m,t,aspect,px,scale,stretch,swing;uniform vec2 look,offset;varying float height,glow,signal;
 void main(){
   float k=smoothstep(0.,1.,clamp(m*1.6-r*.6,0.,1.));
-  vec3 p=mix(a,b,k);
+  vec3 p=mix(a.xyz,b.xyz,k);float path=mix(a.w,b.w,k);
+  // Signals leave the cell bodies and fade on their way along the branches.
+  float wave=fract(t*.24-path*.62);
+  signal=step(0.,path)*exp(-90.*(wave-.12)*(wave-.12))*(1.-.45*min(path,1.));
   vec3 drift=vec3(sin(r*640.+t*.55),sin(r*911.+t*.43),sin(r*1373.+t*.37));
-  p+=drift*(.028+.34*k*(1.-k));
+  p+=drift*(mix(.028,.009,step(0.,path))+.34*k*(1.-k));
   height=clamp(p.y*.9+.5,0.,1.);p.x*=stretch;
   float y=(.42*sin(t*.16)+look.x*.4+.3)*swing, x=.26+look.y*.25;
   p.xz=mat2(cos(y),sin(y),-sin(y),cos(y))*p.xz;
   p.yz=mat2(cos(x),sin(x),-sin(x),cos(x))*p.yz;
   float d=3.6-p.z, size=fract(r*17.);
   float twinkle=.72+.28*sin(t*(.6+size)+r*300.);
-  glow=clamp(1.5-d*.27,.12,1.)*twinkle*(.55+.45*size);
+  glow=clamp(1.5-d*.27,.12,1.)*twinkle*(.55+.45*size)*(1.+.9*signal);
   gl_Position=vec4(p.x*scale*2.4/d/aspect+offset.x,p.y*scale*2.4/d+offset.y,0.,1.);
-  gl_PointSize=px*(1.5+2.6*size*size*size)*3.4/d;
+  gl_PointSize=px*(1.5+2.6*size*size*size)*(1.+.25*signal)*3.4/d;
 }`);
-  add(gl.FRAGMENT_SHADER,`precision mediump float;uniform vec3 high,low;varying float height,glow;
+  add(gl.FRAGMENT_SHADER,`precision mediump float;uniform vec3 high,low;varying float height,glow,signal;
 void main(){
   float d=length(gl_PointCoord-.5);
   float a=(1.-smoothstep(.05,.5,d))*glow;
-  gl_FragColor=vec4(mix(low,high,height)*a,a*.3);
+  gl_FragColor=vec4(mix(mix(low,high,height),vec3(1.,.86,.8),signal*.55)*a,a*.3);
 }`);
   gl.linkProgram(program);gl.useProgram(program);
   const u=Object.fromEntries(['m','t','aspect','px','scale','stretch','swing','look','offset','high','low'].map(n=>[n,gl.getUniformLocation(program,n)]));
@@ -244,7 +288,7 @@ void main(){
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
 
   return ({from,to,m,t,look,stage})=>{
-    bind('a',buffers[from],3);bind('b',buffers[to],3);
+    bind('a',buffers[from],4);bind('b',buffers[to],4);
     gl.viewport(0,0,canvas.width,canvas.height);
     gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(u.m,m);gl.uniform1f(u.t,t);gl.uniform1f(u.aspect,stage.width/stage.height);
